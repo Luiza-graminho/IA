@@ -1,32 +1,48 @@
-# React + TypeScript + Vite
+# Tabuleiro de Rainhas
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplicação web em React + TypeScript para posicionar rainhas em um tabuleiro de xadrez e visualizar conflitos automaticamente.
 
-Currently, two official plugins are available:
+## Como usar
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Abra o terminal na pasta do projeto.
+2. Instale as dependências:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+3. Inicie a aplicação em modo de desenvolvimento:
+
+```bash
+npm run dev -- --host 0.0.0.0
+```
+
+4. Acesse no navegador a URL informada pelo Vite, normalmente:
+
+```text
+http://localhost:5173/
+```
+
+## Funcionalidades
+
+- Clique em qualquer casa para inserir ou remover uma rainha.
+- O tabuleiro mostra visualmente as casas que estão em conflito.
+- Conflitos são detectados quando duas rainhas ficam na mesma linha, coluna ou diagonal.
+- Há um botão para limpar todo o tabuleiro.
+- A interface também informa os conflitos encontrados e suas descrições.
+
+## Como interagir
+
+- Clique em uma casa vazia para adicionar uma rainha.
+- Clique em uma casa com rainha para removê-la.
+- Quando duas rainhas se atacam, as casas envolvidas recebem destaque visual em vermelho com animação.
+
+## Compilar para produção
+
+```bash
+npm run build
+```
+
+## Observação
+
+Este projeto utiliza Vite e React para renderizar o tabuleiro de forma simples e interativa.
