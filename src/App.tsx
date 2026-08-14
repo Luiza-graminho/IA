@@ -71,8 +71,10 @@ export const toggleQueen = (position: Position): Position => {
  * Verifica se uma posição é válida para colocar uma rainha
  * Será expandido para validações do algoritmo das 3 rainhas
  */
-export const isValidPosition = (_position: Position): boolean => {
-  return true
+export const isValidPosition = (position: Position, occupiedPositions: Position[]): boolean => {
+  return !occupiedPositions.some(
+    (occupied) => occupied.id !== position.id && doesQueenAttack(position, occupied)
+  )
 }
 
 /**
@@ -86,8 +88,11 @@ export const getOccupiedPositions = (positions: Position[]): Position[] => {
  * Verifica se duas rainhas se atacam
  * Será expandido para o algoritmo das 3 rainhas
  */
-export const doesQueenAttack = (_queen1: Position, _queen2: Position): boolean => {
-  return false
+export const doesQueenAttack = (queen1: Position, queen2: Position): boolean => {
+  const rowDiff = Math.abs(queen1.row - queen2.row)
+  const columnDiff = Math.abs(queen1.column - queen2.column)
+
+  return rowDiff === 0 || columnDiff === 0 || rowDiff === columnDiff
 }
 
 /**
@@ -127,18 +132,21 @@ export const getDiagonalPositions = (
 interface CellProps {
   position: Position
   isSelected: boolean
+  isConflict: boolean
   onClick: (position: Position) => void
 }
 
 /**
  * Componente Cell - Representa uma célula individual do tabuleiro
  */
-const Cell: React.FC<CellProps> = ({ position, isSelected, onClick }) => {
+const Cell: React.FC<CellProps> = ({ position, isSelected, isConflict, onClick }) => {
   const isBlackCell = (position.row + position.column) % 2 === 0
 
   return (
     <div
-      className={`cell ${isBlackCell ? 'black' : 'white'} ${isSelected ? 'selected' : ''}`}
+      className={`cell ${isBlackCell ? 'black' : 'white'} ${isSelected ? 'selected' : ''} ${
+        isConflict ? 'conflict' : ''
+      }`}
       onClick={() => onClick(position)}
       role="button"
       tabIndex={0}
@@ -160,11 +168,63 @@ interface BoardProps {}
  * Componente Board - Tabuleiro principal de xadrez
  */
 const Board: React.FC<BoardProps> = () => {
-  const positions = useMemo(() => generateBoard(), [])
+  const [positions, setPositions] = useState<Position[]>(() => generateBoard())
   const [selectedPosition, setSelectedPosition] = useState<Position | null>(null)
+
+  const conflictInfo = useMemo(() => {
+    const queens = positions.filter((position) => position.hasQueen)
+    const conflictIds = new Set<string>()
+    const conflictDescriptions: string[] = []
+
+    for (let index = 0; index < queens.length; index += 1) {
+      for (let compareIndex = index + 1; compareIndex < queens.length; compareIndex += 1) {
+        const queenA = queens[index]
+        const queenB = queens[compareIndex]
+
+        if (!doesQueenAttack(queenA, queenB)) {
+          continue
+        }
+
+        conflictIds.add(queenA.id)
+        conflictIds.add(queenB.id)
+
+        if (queenA.row === queenB.row) {
+          conflictDescriptions.push(`Linha ${queenA.row}: ${queenA.coordinate} x ${queenB.coordinate}`)
+        } else if (queenA.column === queenB.column) {
+          conflictDescriptions.push(`Coluna ${queenA.column}: ${queenA.coordinate} x ${queenB.coordinate}`)
+        } else {
+          conflictDescriptions.push(`Diagonal: ${queenA.coordinate} x ${queenB.coordinate}`)
+        }
+      }
+    }
+
+    return {
+      conflictIds,
+      conflictDescriptions,
+      conflictCount: conflictIds.size,
+      totalPairs: conflictDescriptions.length,
+    }
+  }, [positions])
 
   const handleCellClick = (position: Position) => {
     setSelectedPosition(position)
+    setPositions((currentPositions) =>
+      currentPositions.map((currentPosition) =>
+        currentPosition.id === position.id
+          ? toggleQueen(currentPosition)
+          : currentPosition
+      )
+    )
+  }
+
+  const handleClearBoard = () => {
+    setSelectedPosition(null)
+    setPositions((currentPositions) =>
+      currentPositions.map((currentPosition) => ({
+        ...currentPosition,
+        hasQueen: false,
+      }))
+    )
   }
 
   return (
@@ -195,6 +255,7 @@ const Board: React.FC<BoardProps> = () => {
               key={position.id}
               position={position}
               isSelected={selectedPosition?.id === position.id}
+              isConflict={conflictInfo.conflictIds.has(position.id)}
               onClick={handleCellClick}
             />
           ))}
@@ -211,6 +272,25 @@ const Board: React.FC<BoardProps> = () => {
             <strong>Clique em uma posição</strong>
           </p>
         )}
+
+        <p className={conflictInfo.conflictCount > 0 ? 'conflict-status active' : 'conflict-status'}>
+          <strong>Conflitos:</strong>{' '}
+          {conflictInfo.conflictCount > 0
+            ? `${conflictInfo.conflictCount} rainhas envolvidas em ${conflictInfo.totalPairs} ataque(s)`
+            : 'Nenhum'}
+        </p>
+
+        {conflictInfo.conflictDescriptions.length > 0 && (
+          <ul className="conflict-list">
+            {conflictInfo.conflictDescriptions.map((description) => (
+              <li key={description}>{description}</li>
+            ))}
+          </ul>
+        )}
+
+        <button type="button" className="clear-board-button" onClick={handleClearBoard}>
+          Limpar tabuleiro
+        </button>
       </div>
     </div>
   )
