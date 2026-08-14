@@ -1,0 +1,159 @@
+/* App.css - Estilos para o tabuleiro de xadrez */
+
+.cell {
+  width: 50px;
+  height: 50px;
+  border: 1px solid #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 24px;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.cell.white {
+  background-color: #f0d9b5;
+}
+
+.cell.black {
+  background-color: #b58863;
+}
+
+.cell:hover {
+  opacity: 0.8;
+  transform: scale(0.95);
+}
+
+.cell.selected {
+  border: 3px solid #4a90e2;
+  box-shadow: 0 0 8px rgba(74, 144, 226, 0.6);
+}
+
+.cell .queen {
+  display: inline-block;
+  color: #e74c3c;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Board Wrapper */
+.board-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+}
+
+.coordinates-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.corner {
+  width: 40px;
+  height: 20px;
+}
+
+.columns-labels {
+  display: flex;
+  gap: 0;
+}
+
+.label {
+  width: 50px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: white;
+  font-size: 14px;
+}
+
+.board-container {
+  display: flex;
+  gap: 0;
+}
+
+.rows-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.rows-labels .label {
+  width: 40px;
+  height: 50px;
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 50px);
+  grid-template-rows: repeat(8, 50px);
+  gap: 0;
+  border: 2px solid #333;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+  background-color: #fff;
+}
+
+.info-section {
+  background-color: white;
+  padding: 15px 30px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  min-width: 300px;
+  text-align: center;
+  font-size: 16px;
+  color: #333;
+}
+
+.info-section p {
+  margin: 0;
+}
+
+.info-section strong {
+  color: #667eea;
+}
+
+/* Responsividade para telas menores */
+@media (max-width: 600px) {
+  .board-wrapper {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .cell {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+
+  .label {
+    width: 40px;
+    font-size: 12px;
+  }
+
+  .board-grid {
+    grid-template-columns: repeat(8, 40px);
+    grid-template-rows: repeat(8, 40px);
+  }
+
+  .rows-labels .label {
+    width: 35px;
+    height: 40px;
+  }
+
+  .corner {
+    width: 35px;
+  }
+
+  .info-section {
+    min-width: 250px;
+    padding: 10px 20px;
+  }
+}
